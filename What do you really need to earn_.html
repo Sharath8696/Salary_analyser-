@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What do you really need to earn?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F3;--surface:#FFFFFF;--ink:#17202B;--muted:#5A6573;--line:#D5DBE3;--field:#F6F8FA;
+  --accent:#215B74;--accent-ink:#FFFFFF;--accent-soft:#DDEAF0;
+  --rung-min:#A9BFCB;--rung-comf:#5E93AA;--rung-ask:#215B74;
+  --good:#3B7536;--good-soft:#E3EFDF;--bad:#A93A31;--bad-soft:#F6E1DE;--warn:#7E5C12;--warn-soft:#F4EAD3;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151C;--surface:#18202A;--ink:#E4E9EF;--muted:#97A3B2;--line:#2B3644;--field:#1F2834;
+    --accent:#7DB8D0;--accent-ink:#0E1A20;--accent-soft:#1E3440;
+    --rung-min:#3E5664;--rung-comf:#5A90A8;--rung-ask:#8FC6DD;
+    --good:#8DC683;--good-soft:#1E2E1C;--bad:#EE9086;--bad-soft:#3A1F1C;--warn:#E3C27A;--warn-soft:#33291A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151C;--surface:#18202A;--ink:#E4E9EF;--muted:#97A3B2;--line:#2B3644;--field:#1F2834;
+  --accent:#7DB8D0;--accent-ink:#0E1A20;--accent-soft:#1E3440;
+  --rung-min:#3E5664;--rung-comf:#5A90A8;--rung-ask:#8FC6DD;
+  --good:#8DC683;--good-soft:#1E2E1C;--bad:#EE9086;--bad-soft:#3A1F1C;--warn:#E3C27A;--warn-soft:#33291A;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.display{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif}
+
+.intro{max-width:1160px;margin:0 auto;padding:40px 24px 4px}
+h1{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-weight:700;font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.04;letter-spacing:-.02em;margin:0 0 14px;max-width:15ch}
+.intro p{color:var(--muted);max-width:62ch;margin:0}
+
+.layout{max-width:1160px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:32px;align-items:start}
+.form{display:flex;flex-direction:column;gap:16px;min-width:0}
+.results{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);max-height:calc(100vh - 40px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;border-radius:18px;scrollbar-width:thin}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.pay{background:var(--accent-soft);border-color:transparent}
+h2{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-weight:500;font-size:1.25rem;margin:0;letter-spacing:-.01em}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.sub{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:12px}
+.field label{display:block;font-size:.88rem;font-weight:600;margin-bottom:5px}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.35}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--field)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.9rem;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+input,select{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+select{width:auto;padding-right:6px}
+input::placeholder{color:var(--muted);opacity:.75}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=number]{font-variant-numeric:tabular-nums}
+
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 220px 32px;gap:8px;align-items:center}
+.amt{display:flex;gap:6px}
+.amt input{flex:1}
+.ess{font:inherit;font-size:.8rem;font-weight:600;border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap;border:1px dashed var(--line);background:transparent;color:var(--muted)}
+.ess[aria-pressed="true"]{border:1px solid transparent;background:var(--accent-soft);color:var(--accent)}
+.del{font:inherit;font-size:1.2rem;line-height:1;width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.del:hover{background:var(--field);color:var(--ink)}
+.add{margin-top:10px;font:inherit;font-size:.9rem;font-weight:600;color:var(--accent);background:transparent;border:0;padding:6px 0;cursor:pointer}
+.add:hover{text-decoration:underline}
+
+.pay[data-mode="india"] .only-simple,.pay[data-mode="simple"] .only-india,.pay[data-regime="new"] .only-old,.pay:not([data-pf="custom"]) .only-custompf,.pay[data-pf="none"] .only-haspf{display:none}
+.how{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.how h3{font-size:.95rem;font-weight:600;margin:0 0 8px}
+.how table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.how td{padding:5px 0;border-bottom:1px solid var(--line)}
+.how td:last-child{text-align:right;white-space:nowrap}
+.how tr.minus td:first-child{color:var(--muted)}
+.how tr.total td{font-weight:600;border-bottom:0;padding-top:8px}
+.career{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.career h3{font-size:1rem;font-weight:600;margin:0 0 10px}
+.career-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px}
+.career .field label{font-size:.8rem;font-weight:500;color:var(--muted)}
+.career-out{margin:12px 0 0;font-size:.9rem;line-height:1.5;max-width:62ch}
+.career-out strong{color:var(--accent)}
+.inline-check{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.88rem;cursor:pointer}
+.inline-check input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.toggle{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);font-size:.88rem;line-height:1.45;cursor:pointer;max-width:62ch}
+.toggle input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.toggle strong{color:var(--ink)}
+.years-table td:first-child{white-space:nowrap}
+.years-table th{font-weight:500;color:var(--muted);text-align:right;padding:0 0 6px 10px;font-size:.78rem;vertical-align:bottom}
+.years-table th:first-child{text-align:left;padding-left:0}
+.years-table td{text-align:right;padding-left:10px}
+.years-table td:first-child{text-align:left;padding-left:0}
+.years-table tr.switch td{font-weight:600;color:var(--accent)}
+.years-table td.neg{color:var(--bad)}
+.hike-flag{margin:0 0 8px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.86rem;line-height:1.45}
+.career-out .caution{display:block;margin-top:8px;color:var(--muted);font-size:.84rem}
+.goals-intro{color:var(--muted);font-size:.9rem;margin:0 0 14px;max-width:62ch}
+.goal-growth{max-width:280px;margin-bottom:16px}
+.goal-rows{display:flex;flex-direction:column;gap:12px}
+.goal{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.goal-top{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:8px;align-items:center;margin-bottom:10px}
+.goal-top .name{font-weight:600}
+.goal-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.goal .field label{font-size:.8rem;font-weight:500;color:var(--muted)}
+.goal-out{margin:10px 0 0;font-size:.9rem;line-height:1.4}
+.goal-out strong{color:var(--accent)}
+@media (max-width:560px){.goal-fields{grid-template-columns:1fr 1fr}.goal-fields .field:last-child{grid-column:1/-1}}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;padding:4px 2px}
+.clear{font:inherit;font-size:.85rem;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:7px 12px;cursor:pointer}
+
+/* ladder */
+.ladder{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ladder h2{margin-bottom:4px}
+.ladder .lede{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.rung{padding:16px 0 14px;border-top:1px solid var(--line)}
+.rung:first-of-type{border-top:0}
+.rung-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rung-name{font-weight:600}
+.rung-num{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-weight:500;font-size:1.45rem;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+.rung.ask .rung-num{font-weight:700;font-size:2.1rem;color:var(--accent)}
+.rung-desc{color:var(--muted);font-size:.84rem;line-height:1.4;margin:2px 0 10px}
+.track{position:relative;height:10px;background:var(--field);border-radius:5px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .35s ease}
+.marker{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);border-radius:1px}
+.net{font-size:.8rem;color:var(--muted);margin-top:7px;font-variant-numeric:tabular-nums}
+.legend{display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:2px;height:14px;background:var(--ink)}
+
+.verdict{margin-top:16px;border-radius:12px;padding:12px 14px;font-size:.92rem;line-height:1.45}
+.verdict.good{background:var(--good-soft);color:var(--good)}
+.verdict.warn{background:var(--warn-soft);color:var(--warn)}
+.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+
+.split{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.split h3{font-size:.95rem;font-weight:600;margin:0 0 10px}
+.split-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:.86rem;margin-bottom:9px}
+.split-row .pct{color:var(--muted);font-variant-numeric:tabular-nums}
+.split-row .mini{grid-column:1/-1;height:4px;background:var(--field);border-radius:2px;position:relative}
+.split-row .mini span{position:absolute;left:0;top:0;bottom:0;background:var(--rung-comf);border-radius:2px}
+.note{font-size:.8rem;color:var(--muted);margin:16px 0 0;line-height:1.4}
+.empty{color:var(--muted);font-size:.95rem;padding:18px 0 6px}
+
+/* mobile summary bar */
+.bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));align-items:center;justify-content:space-between;gap:12px}
+.bar .label{font-size:.82rem;color:var(--muted)}
+.bar strong{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.bar button{font:inherit;font-size:.88rem;font-weight:600;border:0;border-radius:8px;padding:9px 14px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .results{position:static;max-height:none;overflow:visible}
+  .bar.show{display:flex}
+  body{padding-bottom:84px}
+}
+@media (max-width:560px){
+  .intro{padding:28px 18px 0}
+  .layout{padding:18px}
+  .panel{padding:16px}
+  .pay-grid{grid-template-columns:1fr}
+  .row{grid-template-columns:minmax(0,1fr) 32px;row-gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0;padding-bottom:0}
+  .row .name{grid-column:1/-1}
+}
+@media (prefers-reduced-motion: reduce){.fill{transition:none}}
+
+.report-box{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.report-box h3{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-weight:500;font-size:1.15rem;margin:0 0 4px}
+.rb-intro,.rb-hint{color:var(--muted);font-size:.84rem;line-height:1.4;margin:0 0 12px}
+.rb-hint{margin:6px 0 0}
+.report-box .field{margin-bottom:10px}
+.report-box .field label{font-size:.84rem}
+.report-btn{display:block;width:100%;margin-top:14px;font:inherit;font-weight:600;font-size:.95rem;padding:12px 16px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.report-btn:hover{background:var(--accent-soft)}
+.report-msg{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:.86rem;line-height:1.45}
+
+/* printable report */
+#report{display:none}
+@media print{
+  @page{size:A4;margin:13mm 14mm}
+  body{background:#fff !important;padding:0 !important}
+  body::before{display:none}
+  body > *:not(#report){display:none !important}
+  #report{display:block}
+}
+#report{
+  --ink:#17202B;--muted:#5A6573;--line:#D5DBE3;--field:#F1F4F7;--accent:#215B74;--accent-soft:#DDEAF0;
+  --good:#3B7536;--good-soft:#E3EFDF;--bad:#A93A31;--bad-soft:#F6E1DE;--warn:#7E5C12;--warn-soft:#F4EAD3;
+  color:var(--ink);background:#fff;font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:10.5pt;line-height:1.45;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+#report h1{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-size:20pt;font-weight:700;letter-spacing:-.02em;margin:0 0 2pt}
+#report .r-date{color:var(--muted);margin:0 0 14pt}
+#report h2{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-size:13.5pt;font-weight:500;margin:18pt 0 6pt;break-after:avoid}
+#report table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:0 0 6pt}
+#report th{text-align:right;font-weight:500;color:var(--muted);font-size:9pt;padding:0 0 4pt 8pt;border-bottom:1px solid var(--line)}
+#report th:first-child,#report td:first-child{text-align:left;padding-left:0}
+#report td{text-align:right;padding:4pt 0 4pt 8pt;border-bottom:1px solid var(--line);vertical-align:top}
+#report tr{break-inside:avoid}
+#report tr.group td{font-weight:600;padding-top:8pt}
+#report tr.total td{font-weight:700;border-bottom:0}
+#report tr.ask td{font-weight:700;color:var(--accent)}
+#report tr.switch td{font-weight:600;color:var(--accent)}
+#report .r-big{display:flex;gap:18pt;align-items:baseline;padding:12pt 14pt;border-radius:8pt;background:var(--accent-soft);margin:0 0 10pt}
+#report .r-big strong{font-family:"Bricolage Grotesque","Figtree",system-ui,sans-serif;font-size:20pt;color:var(--accent)}
+#report p{margin:0 0 6pt;max-width:none}
+#report .muted,#report .caution{color:var(--muted);font-size:9pt}
+#report .caution{display:block;margin-top:6pt}
+#report .verdict{border-radius:8pt;padding:8pt 10pt;margin:6pt 0}
+#report .verdict.good{background:var(--good-soft);color:var(--good)}
+#report .verdict.warn{background:var(--warn-soft);color:var(--warn)}
+#report .verdict.bad{background:var(--bad-soft);color:var(--bad)}
+#report .how{margin:0;padding:0;border:0}
+#report .how h3{display:none}
+#report .career-text strong{color:var(--accent)}
+#report .years-table{break-inside:avoid}
+#report .r-split{max-width:100%}
+#report tr.subtotal td{font-weight:600;color:var(--ink)}
+#report tr.total td{border-top:1.5px solid var(--ink)}
+#report .split-row{display:grid;grid-template-columns:1fr auto;gap:2pt 10pt;font-size:10.5pt;margin-bottom:8pt;break-inside:avoid}
+#report .split-row .pct{color:var(--muted);font-variant-numeric:tabular-nums}
+#report .split-row .mini{grid-column:1/-1;height:4pt;background:#E6EBF0;border-radius:2pt;position:relative}
+#report .split-row .mini span{position:absolute;left:0;top:0;bottom:0;background:#5E93AA;border-radius:2pt}
+#report .r-note{font-size:8.5pt;color:var(--muted);margin-top:10pt}
+#report h2{margin:12pt 0 4pt}
+#report td{padding:3pt 0 3pt 8pt}
+#report table{break-inside:avoid}
+#report .r-big{padding:10pt 14pt;margin:0 0 4pt}
+#report .r-date{margin:0 0 10pt}
+#report p.muted{margin:0 0 3pt}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>What do you really need to earn?</h1>
+  <p>Fill in what your life costs. Things you pay once a year, like insurance or holidays, can be entered per year and are spread across the months for you. The ladder turns it all into a salary.</p>
+</header>
+
+<main class="layout">
+  <div class="form">
+    <section class="panel pay" id="pay" aria-labelledby="pay-h">
+      <h2 id="pay-h">About your pay</h2>
+      <div class="pay-grid">
+        <div class="field">
+          <label for="mode">Tax rules</label>
+          <select id="mode" style="width:100%">
+            <option value="india">India (FY 2026-27)</option>
+            <option value="simple">Simple percentage (other countries)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="period-l">Show salaries</label>
+          <div class="seg" role="group" aria-labelledby="period-l">
+            <button type="button" data-period="y">Per year</button>
+            <button type="button" data-period="m">Per month</button>
+          </div>
+        </div>
+
+        <div class="field only-india">
+          <label id="regime-l">Tax regime</label>
+          <div class="seg" role="group" aria-labelledby="regime-l">
+            <button type="button" data-regime="new">New regime</button>
+            <button type="button" data-regime="old">Old regime</button>
+          </div>
+          <div class="hint">New is the default and suits most people. Old only helps if you claim large deductions.</div>
+        </div>
+        <div class="field only-india only-old">
+          <label for="deductions">Deductions you’ll claim (₹ a year)</label>
+          <input id="deductions" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+          <div class="hint">80C including your PF (up to ₹1.5 lakh), 80D health insurance, HRA, home loan interest (up to ₹2 lakh).</div>
+        </div>
+        <div class="field only-india">
+          <label for="basic">Basic pay as % of CTC</label>
+          <input id="basic" type="number" inputmode="decimal" min="0" max="100" step="any">
+          <div class="hint">The new labour codes require wages to be at least 50% of pay. Check the CTC breakup in your offer letter.</div>
+        </div>
+        <div class="field only-india">
+          <label for="pf">Provident fund (PF)</label>
+          <select id="pf" style="width:100%">
+            <option value="cap">12% on basic up to ₹25,000 a month</option>
+            <option value="full">12% on full basic</option>
+            <option value="custom">My own amount</option>
+            <option value="none">No PF</option>
+          </select>
+        </div>
+        <div class="field only-india only-custompf">
+          <label for="pfamt">Your PF deduction (₹ a month)</label>
+          <input id="pfamt" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 3000">
+          <div class="hint">The PF amount on your payslip or CTC breakup.</div>
+        </div>
+        <div class="field only-india only-haspf">
+          <label for="erpf">Employer’s PF share</label>
+          <select id="erpf" style="width:100%">
+            <option value="in">Included in my CTC</option>
+            <option value="out">Paid on top, not in my CTC</option>
+          </select>
+          <div class="hint">If your offer letter lists employer PF separately from CTC, choose “Paid on top”.</div>
+        </div>
+        <div class="field only-india">
+          <label for="grat">Gratuity included in CTC</label>
+          <select id="grat" style="width:100%">
+            <option value="yes">Yes (4.81% of basic)</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div class="field only-india">
+          <label for="ptax">Professional tax (₹ a year)</label>
+          <input id="ptax" type="number" inputmode="decimal" min="0" step="any">
+          <div class="hint">₹2,500 in most states that charge it. Use 0 if your state doesn’t, such as Delhi or Haryana.</div>
+        </div>
+
+        <div class="field only-simple">
+          <label for="currency">Currency</label>
+          <input id="currency" placeholder="e.g. $, €, £, AED" maxlength="6">
+        </div>
+        <div class="field only-simple">
+          <label for="tax">Tax and deductions (%)</label>
+          <input id="tax" type="number" inputmode="decimal" min="0" max="90" step="any">
+          <div class="hint">Income tax, social security and pension taken from your pay. Use 0 if your country has no income tax.</div>
+        </div>
+        <div class="field">
+          <label for="buffer">Negotiation buffer (%)</label>
+          <input id="buffer" type="number" inputmode="decimal" min="0" max="100" step="any">
+          <div class="hint">Extra on top of comfortable, since offers usually get negotiated down. 10–15% is common.</div>
+        </div>
+        <div class="field">
+          <label for="comfort">Extra for a more comfortable life (%)</label>
+          <input id="comfort" type="number" inputmode="decimal" min="0" max="200" step="any">
+          <div class="hint">Room on top of your listed costs for a better home, eating out, travel or helping family. 15–25% is a sensible range.</div>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label for="offer" id="offer-l">Their offer before tax (optional)</label>
+          <input id="offer" type="number" inputmode="decimal" min="0" step="any" placeholder="Leave empty if they haven’t named a number">
+        </div>
+      </div>
+    </section>
+
+    <div id="groups" style="display:flex;flex-direction:column;gap:16px"></div>
+
+    <section class="panel goals" aria-labelledby="goals-h">
+      <div class="group-head"><h2 id="goals-h">Big goals</h2><span class="sub" id="goals-sub"></span></div>
+      <p class="goals-intro">Building a home, a wedding, your children’s education, starting a business. Enter what it would cost today and how many years from now you want it, and this works out what to save each month.</p>
+      <div class="field goal-growth">
+        <label for="growth">Prices rise by (% a year)</label>
+        <input id="growth" type="number" inputmode="decimal" min="0" max="30" step="any">
+        <div class="hint">Building and education costs usually go up every year. 5–8% is a common estimate.</div>
+      </div>
+      <div id="goal-rows" class="goal-rows"></div>
+      <button class="add" type="button" id="add-goal">Add a goal</button>
+
+      <div class="career">
+        <h3>Your career plan</h3>
+        <div class="career-fields">
+          <div class="field"><label for="c-years" id="c-years-l">Switch jobs in (years)</label><input id="c-years" type="number" inputmode="decimal" min="0" step="any"></div>
+          <div class="field"><label for="c-hike">Expected hike when you switch (%)</label><input id="c-hike" type="number" inputmode="decimal" min="0" step="any"></div>
+          <div class="field"><label for="c-raise">Yearly raise (%)</label><input id="c-raise" type="number" inputmode="decimal" min="0" step="any"></div>
+          <div class="field"><label for="c-infl">Inflation (% a year)</label><input id="c-infl" type="number" inputmode="decimal" min="0" step="any"></div>
+        </div>
+        <label class="inline-check"><input type="checkbox" id="c-repeat"> Keep switching jobs every time this many years pass</label>
+        <p class="career-out" id="career-out"></p>
+        <label class="toggle"><input type="checkbox" id="use-hike"><span><strong>Count on future raises for my goals</strong><br>Lowers your ladder by assuming the extra pay from raises and the switch, after rising costs, goes to your goals.</span></label>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Your numbers stay in this browser only.</span>
+      <button type="button" class="clear" id="clear">Clear all</button>
+    </div>
+  </div>
+
+  <aside class="results">
+    <div id="results" aria-live="polite"></div>
+    <section class="report-box" id="report-box" aria-labelledby="rb-h" hidden>
+      <h3 id="rb-h">PDF for your employer</h3>
+      <p class="rb-intro">Shows your comfortable CTC, monthly expenses and deductions. More comfortable appears as a small note.</p>
+      <div class="field"><label for="r-name">Your name (optional)</label><input id="r-name" autocomplete="name"></div>
+      <div class="field"><label for="r-role">Role you’re applying for (optional)</label><input id="r-role"></div>
+      <button type="button" class="report-btn" id="report-btn">Save PDF for employer</button>
+      <p class="report-msg" id="report-msg" role="status" hidden></p>
+    </section>
+  </aside>
+</main>
+
+<div class="bar" id="bar"></div>
+<div id="report" aria-hidden="true"></div>
+
+<script>
+(function(){
+  var KEY = 'salary-needs-v1';
+  function uid(){ return Math.random().toString(36).slice(2, 10); }
+  function item(name, freq, essential){ return { id: uid(), name: name, amount: '', freq: freq || 'm', essential: essential !== false }; }
+  function defaults(){
+    return {
+      currency: '', period: 'y', tax: 20, buffer: 10, comfort: 20, offer: '',
+      taxMode: 'india', india: indiaDefaults(),
+      groups: [
+        { id: uid(), name: 'Home', items: [ item('Rent or mortgage'), item('Electricity, water and gas'), item('Internet and phone'), item('Home insurance and repairs', 'y') ] },
+        { id: uid(), name: 'Food', items: [ item('Groceries'), item('Eating out and delivery', 'm', false) ] },
+        { id: uid(), name: 'Getting around', items: [ item('Fuel, transit or taxis'), item('Car loan and insurance'), item('Car servicing and registration', 'y') ] },
+        { id: uid(), name: 'Health', items: [ item('Health insurance'), item('Medicine and doctor visits'), item('Gym or sports', 'm', false) ] },
+        { id: uid(), name: 'Family and debts', items: [ item('Childcare or school fees'), item('Supporting parents or relatives'), item('Loan and credit card payments') ] },
+        { id: uid(), name: 'Personal life', items: [ item('Clothes and personal care'), item('Subscriptions', 'm', false), item('Going out and hobbies', 'm', false), item('Gifts and celebrations', 'y', false), item('Travel and holidays', 'y', false) ] },
+        { id: uid(), name: 'Saving for later', items: [ item('Emergency fund', 'm', false), item('Retirement', 'm', false) ] }
+      ],
+      goalGrowth: 7.23,
+      goals: [ goal('Build a home', '10') ],
+      career: { years: '3', hike: '30', raise: '8', inflation: '7.23', repeat: true, useHike: false }
+    };
+  }
+  function indiaDefaults(){ return { regime: 'new', deductions: '', basicPct: 50, pf: 'cap', pfAmount: '', employerPF: 'in', gratuity: 'yes', pt: 2500 }; }
+  function goal(name, years){ return { id: uid(), name: name, cost: '', saved: '', years: years || '5' }; }
+
+  var state = null;
+  try { var raw = localStorage.getItem(KEY); state = raw ? JSON.parse(raw) : null; } catch (e) { state = null; }
+  if (!state || !Array.isArray(state.groups)) state = defaults();
+  if (!Array.isArray(state.goals)) state.goals = [ goal('Build a home', '10') ];
+  if (state.goalGrowth == null) state.goalGrowth = 5;
+  if (!state.taxMode) state.taxMode = 'india';
+  if (state.comfort == null) state.comfort = 20;
+  if (!state.report) state.report = { name: '', role: '', showComf: true };
+  if (!state.career) state.career = { years: '3', hike: '30' };
+  if (state.career.raise == null) state.career.raise = '8';
+  if (state.career.repeat == null) state.career.repeat = true;
+  if (state.career.inflation == null) state.career.inflation = '7.23';
+  if (Number(state.goalGrowth) === 5) state.goalGrowth = 7.23;
+  if (!state.india) state.india = indiaDefaults();
+  if (!state.india.employerPF) state.india.employerPF = 'in';
+  if (state.india.pfAmount == null) state.india.pfAmount = '';
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function num(v){ var n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function fmt(n){
+    var india = state.taxMode === 'india';
+    var s = Math.round(n).toLocaleString(india ? 'en-IN' : undefined);
+    var c = india ? '₹' : (state.currency || '').trim();
+    if (!c) return s;
+    return c.length === 1 ? c + s : c + ' ' + s;
+  }
+  function monthly(it){ var a = num(it.amount); return it.freq === 'y' ? a / 12 : a; }
+
+  /* ---------- pay settings ---------- */
+  var $cur = document.getElementById('currency');
+  var $tax = document.getElementById('tax');
+  var $buf = document.getElementById('buffer');
+  var $off = document.getElementById('offer');
+  var $comf = document.getElementById('comfort');
+  var $offL = document.getElementById('offer-l');
+  var segBtns = document.querySelectorAll('[data-period]');
+  var $pay = document.getElementById('pay');
+  var $mode = document.getElementById('mode');
+  var $ded = document.getElementById('deductions');
+  var $basic = document.getElementById('basic');
+  var $pf = document.getElementById('pf');
+  var $grat = document.getElementById('grat');
+  var $ptax = document.getElementById('ptax');
+  var $pfamt = document.getElementById('pfamt');
+  var $erpf = document.getElementById('erpf');
+  var regBtns = document.querySelectorAll('[data-regime]');
+
+  function syncSettings(){
+    $cur.value = state.currency || '';
+    $tax.value = state.tax;
+    $buf.value = state.buffer;
+    $off.value = state.offer;
+    $comf.value = state.comfort;
+    segBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.period === state.period ? 'true' : 'false'); });
+    var I = state.india;
+    $mode.value = state.taxMode;
+    $pay.dataset.mode = state.taxMode;
+    $pay.dataset.regime = I.regime;
+    regBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.regime === I.regime ? 'true' : 'false'); });
+    $pay.dataset.pf = I.pf; $pfamt.value = I.pfAmount; $erpf.value = I.employerPF;
+    $ded.value = I.deductions; $basic.value = I.basicPct; $pf.value = I.pf; $grat.value = I.gratuity; $ptax.value = I.pt;
+    $offL.textContent = (state.taxMode === 'india' ? 'Their offer (CTC), ' : 'Their offer before tax, ') + (state.period === 'y' ? 'per year' : 'per month') + ' (optional)';
+  }
+  $mode.addEventListener('change', function(){ state.taxMode = $mode.value; save(); syncSettings(); update(); });
+  regBtns.forEach(function(b){ b.addEventListener('click', function(){ state.india.regime = b.dataset.regime; save(); syncSettings(); update(); }); });
+  $ded.addEventListener('input', function(){ state.india.deductions = $ded.value; save(); update(); });
+  $basic.addEventListener('input', function(){ state.india.basicPct = $basic.value; save(); update(); });
+  $pf.addEventListener('change', function(){ state.india.pf = $pf.value; save(); syncSettings(); update(); });
+  $pfamt.addEventListener('input', function(){ state.india.pfAmount = $pfamt.value; save(); update(); });
+  $erpf.addEventListener('change', function(){ state.india.employerPF = $erpf.value; save(); update(); });
+  $grat.addEventListener('change', function(){ state.india.gratuity = $grat.value; save(); update(); });
+  $ptax.addEventListener('input', function(){ state.india.pt = $ptax.value; save(); update(); });
+
+  /* ---------- India tax, FY 2026-27 ---------- */
+  function slabTax(ti, oldR){
+    var slabs = oldR
+      ? [[250000, 0], [500000, .05], [1000000, .20], [Infinity, .30]]
+      : [[400000, 0], [800000, .05], [1200000, .10], [1600000, .15], [2000000, .20], [2400000, .25], [Infinity, .30]];
+    var t = 0, prev = 0;
+    slabs.forEach(function(sl){ if (ti > prev) t += (Math.min(ti, sl[0]) - prev) * sl[1]; prev = sl[0]; });
+    if (!oldR) { t = ti <= 1200000 ? 0 : Math.min(t, ti - 1200000); }   /* 87A rebate + marginal relief */
+    else if (ti <= 500000) { t = Math.max(t - 12500, 0); }
+    var sc = ti > 50000000 ? (oldR ? .37 : .25) : ti > 20000000 ? .25 : ti > 10000000 ? .15 : ti > 5000000 ? .10 : 0;
+    return t * (1 + sc) * 1.04;                                           /* surcharge + 4% cess */
+  }
+  function indiaBreakdown(ctc){
+    var I = state.india, oldR = I.regime === 'old';
+    var basic = ctc * Math.min(num(I.basicPct), 100) / 100;
+    var pf = I.pf === 'none' ? 0 : I.pf === 'custom' ? num(I.pfAmount) * 12 : I.pf === 'full' ? .12 * basic : .12 * Math.min(basic / 12, 25000) * 12;
+    var erPF = I.employerPF === 'out' ? 0 : pf;
+    var grat = I.gratuity === 'yes' ? .0481 * basic : 0;
+    var gross = Math.max(ctc - erPF - grat, 0);
+    var pt = num(I.pt);
+    var taxable = Math.max(gross - (oldR ? 50000 : 75000) - (oldR ? num(I.deductions) + pt : 0), 0);
+    var tax = slabTax(taxable, oldR);
+    return { ctc: ctc, employerPF: erPF, grat: grat, gross: gross, tax: tax, empPF: pf, pt: pt, inhand: gross - pf - tax - pt };
+  }
+  function ctcForInhand(need){
+    if (need <= 0) return 0;
+    var lo = 0, hi = Math.max(need * 2, 1000000);
+    while (indiaBreakdown(hi).inhand < need && hi < 1e11) hi *= 2;
+    for (var i = 0; i < 60; i++) { var mid = (lo + hi) / 2; if (indiaBreakdown(mid).inhand >= need) hi = mid; else lo = mid; }
+    return hi;
+  }
+  $cur.addEventListener('input', function(){ state.currency = $cur.value; save(); update(); });
+  $tax.addEventListener('input', function(){ state.tax = $tax.value; save(); update(); });
+  $buf.addEventListener('input', function(){ state.buffer = $buf.value; save(); update(); });
+  $comf.addEventListener('input', function(){ state.comfort = $comf.value; save(); update(); });
+  $off.addEventListener('input', function(){ state.offer = $off.value; save(); update(); });
+  segBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      if (state.period === b.dataset.period) return;
+      var o = num(state.offer);
+      if (o) state.offer = String(Math.round(b.dataset.period === 'y' ? o * 12 : o / 12));
+      state.period = b.dataset.period;
+      save(); syncSettings(); update();
+    });
+  });
+
+  /* ---------- cost groups ---------- */
+  var $groups = document.getElementById('groups');
+
+  function renderGroups(focusId){
+    $groups.innerHTML = '';
+    state.groups.forEach(function(g){
+      var sec = document.createElement('section');
+      sec.className = 'panel group';
+      sec.innerHTML = '<div class="group-head"><h2>' + esc(g.name) + '</h2><span class="sub" data-sub="' + g.id + '"></span></div><div class="rows"></div><button class="add" type="button">Add a cost</button>';
+      var rows = sec.querySelector('.rows');
+      g.items.forEach(function(it){ rows.appendChild(rowEl(g, it)); });
+      sec.querySelector('.add').addEventListener('click', function(){
+        var it = item('', 'm', true);
+        g.items.push(it);
+        save(); renderGroups(it.id); update();
+      });
+      $groups.appendChild(sec);
+    });
+    if (focusId) {
+      var f = $groups.querySelector('[data-id="' + focusId + '"] .name');
+      if (f) f.focus();
+    }
+  }
+
+  function rowEl(g, it){
+    var r = document.createElement('div');
+    r.className = 'row';
+    r.dataset.id = it.id;
+    r.innerHTML =
+      '<input class="name" aria-label="Cost name" placeholder="Name this cost">' +
+      '<div class="amt"><input class="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="Amount">' +
+      '<select aria-label="How often"><option value="m">per month</option><option value="y">per year</option></select></div>' +
+      '<button type="button" class="del" aria-label="Remove this cost">×</button>';
+    var name = r.querySelector('.name'), amt = r.querySelector('.amount'), sel = r.querySelector('select'), del = r.querySelector('.del');
+    name.value = it.name; amt.value = it.amount; sel.value = it.freq;
+    name.addEventListener('input', function(){ it.name = name.value; save(); });
+    amt.addEventListener('input', function(){ it.amount = amt.value; save(); update(); });
+    sel.addEventListener('change', function(){ it.freq = sel.value; save(); update(); });
+    del.addEventListener('click', function(){
+      g.items = g.items.filter(function(x){ return x.id !== it.id; });
+      save(); renderGroups(); update();
+    });
+    return r;
+  }
+
+  /* ---------- big goals ---------- */
+  var $goalRows = document.getElementById('goal-rows');
+  var $growth = document.getElementById('growth');
+  $growth.value = state.goalGrowth;
+  $growth.addEventListener('input', function(){ state.goalGrowth = $growth.value; save(); update(); });
+
+  function renderGoals(focusId){
+    $goalRows.innerHTML = '';
+    state.goals.forEach(function(go){
+      var d = document.createElement('div');
+      d.className = 'goal';
+      d.dataset.goal = go.id;
+      d.innerHTML =
+        '<div class="goal-top"><input class="name" aria-label="Goal name" placeholder="Name this goal"><button type="button" class="del" aria-label="Remove this goal">×</button></div>' +
+        '<div class="goal-fields">' +
+          '<div class="field"><label for="c-' + go.id + '">Cost today</label><input id="c-' + go.id + '" class="g-cost" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>' +
+          '<div class="field"><label for="s-' + go.id + '">Already saved</label><input id="s-' + go.id + '" class="g-saved" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>' +
+          '<div class="field"><label for="y-' + go.id + '">Years from now</label><input id="y-' + go.id + '" class="g-years" type="number" inputmode="decimal" min="0" step="any" placeholder="5"></div>' +
+        '</div><p class="goal-out" data-goal-out="' + go.id + '"></p>';
+      var n = d.querySelector('.name'), c = d.querySelector('.g-cost'), s = d.querySelector('.g-saved'), y = d.querySelector('.g-years');
+      n.value = go.name; c.value = go.cost; s.value = go.saved; y.value = go.years;
+      n.addEventListener('input', function(){ go.name = n.value; save(); update(); });
+      c.addEventListener('input', function(){ go.cost = c.value; save(); update(); });
+      s.addEventListener('input', function(){ go.saved = s.value; save(); update(); });
+      y.addEventListener('input', function(){ go.years = y.value; save(); update(); });
+      d.querySelector('.del').addEventListener('click', function(){
+        state.goals = state.goals.filter(function(x){ return x.id !== go.id; });
+        save(); renderGoals(); update();
+      });
+      $goalRows.appendChild(d);
+    });
+    if (focusId) { var f = $goalRows.querySelector('[data-goal="' + focusId + '"] .name'); if (f) f.focus(); }
+  }
+  var $cy = document.getElementById('c-years'), $ch = document.getElementById('c-hike');
+  $cy.value = state.career.years; $ch.value = state.career.hike;
+  $cy.addEventListener('input', function(){ state.career.years = $cy.value; save(); update(); });
+  $ch.addEventListener('input', function(){ state.career.hike = $ch.value; save(); update(); });
+  var $cr = document.getElementById('c-raise'), $ci = document.getElementById('c-infl');
+  $cr.value = state.career.raise; $ci.value = state.career.inflation;
+  $cr.addEventListener('input', function(){ state.career.raise = $cr.value; save(); update(); });
+  $ci.addEventListener('input', function(){ state.career.inflation = $ci.value; save(); update(); });
+  var $rep = document.getElementById('c-repeat'), $cyl = document.getElementById('c-years-l');
+  function syncRepeat(){ $rep.checked = !!state.career.repeat; $cyl.textContent = state.career.repeat ? 'Switch jobs every (years)' : 'Switch jobs in (years)'; }
+  syncRepeat();
+  $rep.addEventListener('change', function(){ state.career.repeat = $rep.checked; save(); syncRepeat(); update(); });
+  var $uh = document.getElementById('use-hike');
+  $uh.checked = !!state.career.useHike;
+  $uh.addEventListener('change', function(){ state.career.useHike = $uh.checked; save(); update(); });
+
+  function hikePlan(askAnnual, living, growth, tax, india){
+    var C = state.career;
+    var S = num(C.years), h = num(C.hike) / 100, r = num(C.raise) / 100, inf = num(C.inflation) / 100;
+    var hp = { S: S, h: h, r: r, inf: inf, ok: false };
+    if (!askAnnual) return hp;
+    var inh = function(c){ return india ? indiaBreakdown(c).inhand : c * (1 - tax); };
+    var switching = S >= 1 && h > 0, repeat = !!C.repeat, Si = Math.max(1, Math.round(S));
+    function isSwitch(k){ return switching && k > 0 && (repeat ? k % Si === 0 : k === Si); }
+    function ctcAt(k){
+      var c = askAnnual;
+      for (var j = 1; j <= k; j++) c *= isSwitch(j) ? 1 + h : 1 + r;
+      return c;
+    }
+    var base = inh(askAnnual) / 12, cache = {};
+    function yearAt(k){
+      if (cache[k]) return cache[k];
+      var ctc = ctcAt(k), inm = inh(ctc) / 12, cost = living * Math.pow(1 + inf, k);
+      return (cache[k] = { k: k, ctc: ctc, inm: inm, cost: cost, left: inm - cost, extra: (inm - base) - (cost - living) });
+    }
+    var plans = state.goals.map(function(g){ return { p: goalPlan(g, growth), T: num(g.years) }; }).filter(function(x){ return x.p.ready && !x.p.done; });
+    var before = 0, after = 0, maxT = 0;
+    plans.forEach(function(x){ before += x.p.monthly; maxT = Math.max(maxT, x.T); });
+    plans.forEach(function(x){
+      var N = x.p.monthly * 12 * x.T, sumE = 0;
+      for (var k = 0; k < Math.ceil(x.T); k++) {
+        var W = 0; plans.forEach(function(y){ if (y.T > k) W += y.p.monthly; });
+        var months = 12 * Math.min(1, x.T - k);
+        sumE += yearAt(k).extra * months * x.p.monthly / W;
+      }
+      after += Math.max(0, (N - sumE) / (12 * x.T));
+    });
+    var horizon = Math.min(Math.max(Math.ceil(maxT), switching ? S + 2 : 3), 15), years = [];
+    for (var k = 0; k < horizon; k++) years.push(yearAt(k));
+    hp.ok = true; hp.switching = switching; hp.repeat = repeat; hp.isSwitch = isSwitch; hp.Si = Si; hp.ask = askAnnual; hp.years = years;
+    hp.before = before; hp.after = after; hp.hasGoals = plans.length > 0;
+    if (switching) { hp.preSwitch = ctcAt(Si - 1); hp.postSwitch = ctcAt(Si); }
+    return hp;
+  }
+
+  function careerNote(hp, india){
+    var out = document.getElementById('career-out');
+    if (!hp.ok) { out.innerHTML = '<span style="color:var(--muted)">Add your costs above to see how raises, inflation and a job switch affect your goals.</span>'; return; }
+    var pct = function(x){ return (Math.round(x * 10000) / 100) + '%'; };
+    var t = '';
+    if (hp.r < hp.inf) t += 'Your ' + pct(hp.r) + ' yearly raises don’t keep up with ' + pct(hp.inf) + ' inflation, so your spare money shrinks each year until you switch.';
+    else if (hp.r - hp.inf < 0.02) t += 'Your ' + pct(hp.r) + ' yearly raises only just beat ' + pct(hp.inf) + ' inflation, so most of each raise goes to rising costs.';
+    else t += 'Your ' + pct(hp.r) + ' yearly raises beat ' + pct(hp.inf) + ' inflation, so you have a little more to spare each year.';
+    if (hp.switching) {
+      var yrs = hp.Si === 1 ? '1 year' : hp.Si + ' years';
+      if (hp.repeat) t += ' Switching every ' + yrs + ' with a ' + pct(hp.h) + ' hike each time is what really lifts your savings: the first switch alone takes your CTC from about ' + fmt(hp.preSwitch) + ' to <strong>' + fmt(hp.postSwitch) + '</strong>.';
+      else t += ' The ' + pct(hp.h) + ' hike when you switch in ' + yrs + ' is what really lifts your savings: your CTC goes from about ' + fmt(hp.preSwitch) + ' to <strong>' + fmt(hp.postSwitch) + '</strong>.';
+    }
+    if (hp.hasGoals) {
+      if (hp.after < 1) t += ' If everything goes to plan and you put all the extra pay toward your big goals as it comes, it would cover them on its own, so in theory you wouldn’t need to set anything aside for them now. That’s a best case, so it’s still wise to start saving something today.';
+      else if (hp.after < hp.before) t += ' If you put the extra pay toward your big goals as it comes, you’d need to save about <strong>' + fmt(hp.after) + ' a month now</strong> instead of ' + fmt(hp.before) + '.';
+      else t += ' Because your costs rise faster than your pay, you’d need to save about <strong>' + fmt(hp.after) + ' a month now</strong> for your goals, more than ' + fmt(hp.before) + '.';
+    }
+    var rows = hp.years.map(function(y){
+      var sw = hp.isSwitch(y.k);
+      return '<tr' + (sw ? ' class="switch"' : '') + '><td>Year ' + (y.k + 1) + (sw ? ' (switch)' : '') + '</td><td>' + fmt(y.ctc) + '</td><td>' + fmt(y.inm) + '</td><td>' + fmt(y.cost) + '</td><td' + (y.left < 0 ? ' class="neg"' : '') + '>' + fmt(y.left) + '</td></tr>';
+    }).join('');
+    t += '<div class="how" style="border-top:0;padding-top:0;margin-top:14px"><div style="overflow-x:auto"><table class="years-table"><tr><th>Year</th><th>' + (india ? 'CTC' : 'Salary') + '</th><th>In hand a month</th><th>Living costs a month</th><th>Left for goals a month</th></tr>' + rows + '</table></div></div>';
+    t += '<span class="caution">Living costs here are everything you listed except big goals, rising with inflation. Treat raises and hikes as a bonus, not a promise, and base today’s ask on today’s needs.' +
+      (hp.switching && hp.repeat ? ' Switch hikes usually get smaller as you become more senior, so a ' + pct(hp.h) + ' hike every time is an optimistic case.' : '') +
+      (hp.switching && india && state.india.gratuity === 'yes' && hp.Si < 5 ? ' Gratuity is usually paid only after 5 years with one employer, so if you switch every ' + yrs + ' you likely won’t receive the gratuity included in your CTC. Your in-hand pay here already leaves it out.' : '') + '</span>';
+    out.innerHTML = t;
+  }
+
+  document.getElementById('add-goal').addEventListener('click', function(){
+    var go = goal('', '5'); state.goals.push(go); save(); renderGoals(go.id); update();
+  });
+
+  function goalPlan(go, growth){
+    var cost = num(go.cost), years = num(go.years);
+    if (!cost || !years) return { monthly: 0, future: 0, ready: false };
+    var future = cost * Math.pow(1 + growth, years);
+    var need = Math.max(future - num(go.saved), 0);
+    return { monthly: need / (years * 12), future: future, ready: true, done: need === 0 };
+  }
+
+  document.getElementById('clear').addEventListener('click', function(){
+    if (!confirm('Clear all your numbers and start over?')) return;
+    state = defaults(); save(); syncSettings(); $growth.value = state.goalGrowth; $cy.value = state.career.years; $ch.value = state.career.hike; $uh.checked = false; syncRepeat(); $cr.value = state.career.raise; $ci.value = state.career.inflation; renderGroups(); renderGoals(); update();
+  });
+
+  /* ---------- results ---------- */
+  var $res = document.getElementById('results');
+  var $bar = document.getElementById('bar');
+
+  function update(){
+    var ess = 0, all = 0, byGroup = [];
+    state.groups.forEach(function(g){
+      var s = 0;
+      g.items.forEach(function(it){ var m = monthly(it); s += m; all += m; if (it.essential) ess += m; });
+      byGroup.push({ name: g.name, total: s });
+      var el = document.querySelector('[data-sub="' + g.id + '"]');
+      if (el) el.textContent = s ? fmt(s) + ' a month' : '';
+    });
+
+    var growth = Math.min(num(state.goalGrowth), 30) / 100, goalTotal = 0, goalRows = [];
+    state.goals.forEach(function(go){
+      var p = goalPlan(go, growth);
+      goalRows.push({ name: go.name, cost: num(go.cost), saved: num(go.saved), years: num(go.years), p: p });
+      goalTotal += p.monthly;
+      var out = document.querySelector('[data-goal-out="' + go.id + '"]');
+      if (!out) return;
+      if (!p.ready) out.innerHTML = '<span style="color:var(--muted)">Enter the cost and the number of years to see what to save each month.</span>';
+      else if (p.done) out.innerHTML = '<strong>You’ve already saved enough for this.</strong>';
+      else out.innerHTML = 'Save <strong>' + fmt(p.monthly) + ' a month</strong>. With prices rising, it will cost about ' + fmt(p.future) + ' by then.';
+    });
+    all += goalTotal;
+    if (goalTotal) byGroup.push({ name: 'Big goals', total: goalTotal });
+    document.getElementById('goals-sub').textContent = goalTotal ? fmt(goalTotal) + ' a month' : '';
+
+    var tax = Math.min(num(state.tax), 90) / 100;
+    var buf = num(state.buffer) / 100;
+    var per = state.period === 'y' ? 12 : 1;
+    var perWord = state.period === 'y' ? 'a year' : 'a month';
+    var india = state.taxMode === 'india';
+    function gross(net){ return india ? ctcForInhand(net * 12) / 12 * per : net / (1 - tax) * per; }
+    function lakh(annual){ var l = annual / 100000; return (l >= 100 ? (l / 100).toFixed(2) + ' crore' : (Math.round(l * 10) / 10) + ' LPA'); }
+
+    if (all <= 0) {
+      careerNote({ ok: false }, india);
+      lastCalc = null;
+      document.getElementById('report-box').hidden = true;
+      $res.innerHTML = '<div class="ladder"><h2>Your salary ladder</h2><p class="empty">Add your costs to see the salary you need and what to ask for.</p></div>';
+      $bar.classList.remove('show');
+      return;
+    }
+
+    /* full ask (goals saved entirely from today's pay) drives the hike plan */
+    var lift = num(state.comfort) / 100;
+    var baseLiving = all - goalTotal;
+    var living = baseLiving;
+    var fullAsk = gross((living + goalTotal) * (1 + buf)) * 12 / per;
+    var hp = hikePlan(fullAsk, living, growth, tax, india);
+    var usingHike = !!state.career.useHike && hp.ok && hp.hasGoals;
+    var goalsUsed = goalTotal;
+    if (usingHike) {
+      /* Find the starting CTC that, with its own raises and switches, funds the goals:
+         the table and the ladder then start from the same number. */
+      var askFor = function(A){ var p = hikePlan(A, living, growth, tax, india); return { p: p, next: gross((living + p.after) * (1 + buf)) * 12 / per }; };
+      var lo = gross(living * (1 + buf)) * 12 / per, hi = fullAsk;
+      for (var it = 0; it < 40; it++) { var mid = (lo + hi) / 2; if (askFor(mid).next > mid) lo = mid; else hi = mid; }
+      hp = askFor(hi).p;
+      goalsUsed = hp.after;
+    }
+    careerNote(hp, india);
+    if (usingHike) byGroup.forEach(function(g){ if (g.name === 'Big goals') g.total = goalsUsed; });
+    var goalWord = usingHike ? 'goal savings set by your career plan' : 'savings and big goals';
+    all = baseLiving + goalsUsed;
+    var moreNet = baseLiving * (1 + lift) + goalsUsed;
+
+    var tiers = [
+      { cls: 'more', name: 'More comfortable', desc: 'A stretch goal: everything you listed with ' + Math.round(lift * 100) + '% extra room for a better lifestyle, plus ' + goalWord + '.', net: moreNet, color: 'var(--rung-min)' },
+      { cls: 'ask', name: 'Ask for', desc: 'Comfortable plus your ' + Math.round(buf * 100) + '% buffer for negotiation and surprises.', net: all * (1 + buf), color: 'var(--rung-ask)' },
+      { cls: 'comf', name: 'Comfortable', desc: 'Everything you listed, including ' + goalWord + '.', net: all, color: 'var(--rung-comf)' }
+    ];
+    tiers.sort(function(a, b){ return b.net - a.net; });
+    var askT = tiers.filter(function(t){ return t.cls === 'ask'; })[0];
+    var moreT = tiers.filter(function(t){ return t.cls === 'more'; })[0];
+    var comfT = tiers.filter(function(t){ return t.cls === 'comf'; })[0];
+    tiers.forEach(function(t){ t.gross = gross(t.net); });
+
+    var offer = num(state.offer);
+    var scale = Math.max(tiers[0].gross, offer) * 1.06 || 1;  /* tiers sorted, [0] is highest */
+
+    var html = '<div class="ladder"><h2>Your salary ladder</h2><p class="lede">' + (india ? 'CTC, ' : 'Salary before tax, ') + perWord + '.</p>' +
+      (usingHike ? '<p class="hike-flag">Counting on your future raises' + (hp.switching ? ' and the switch' : '') + '. Without them, you’d ask for ' + fmt(fullAsk * per / 12) + '. Use this lower figure as the least you could accept, not as your opening ask.</p>' : '');
+    tiers.forEach(function(t){
+      html += '<div class="rung ' + t.cls + '">' +
+        '<div class="rung-top"><span class="rung-name">' + t.name + '</span><span class="rung-num">' + fmt(t.gross) + '</span></div>' +
+        '<p class="rung-desc">' + t.desc + '</p>' +
+        '<div class="track"><div class="fill" style="width:' + (t.gross / scale * 100).toFixed(2) + '%;background:' + t.color + '"></div>' +
+        (offer ? '<div class="marker" style="left:' + (offer / scale * 100).toFixed(2) + '%"></div>' : '') +
+        '</div><div class="net">' + (india ? lakh(t.gross * 12 / per) + ', about ' : 'Take-home: ') + fmt(t.net) + (india ? ' in hand' : '') + ' a month</div></div>';
+    });
+    if (offer) html += '<div class="legend"><i></i> Their offer: ' + fmt(offer) + ' ' + perWord + '</div>';
+
+    if (offer) {
+      var ask = askT.gross, more = moreT.gross, comf = comfT.gross, v;
+      if (offer >= ask && offer >= more) v = { c: 'good', t: 'Their offer meets your ask and gives you a more comfortable life, with ' + fmt(offer - ask) + ' ' + perWord + ' above your ask. You can accept with confidence, or still ask about benefits.' };
+      else if (offer >= ask) v = { c: 'good', t: 'Their offer meets your ask, with ' + fmt(offer - ask) + ' ' + perWord + ' to spare. It’s ' + fmt(more - offer) + ' short of more comfortable, which is a stretch goal anyway.' };
+      else if (offer >= comf) v = { c: 'warn', t: 'Their offer covers everything you listed, but it’s ' + fmt(ask - offer) + ' ' + perWord + ' below your ask. There’s room to negotiate without much risk.' };
+      else v = { c: 'bad', t: 'Their offer is ' + fmt(comf - offer) + ' ' + perWord + ' below comfortable, so it won’t cover everything you listed. Negotiate hard, or decide what you’d cut.' };
+      html += '<div class="verdict ' + v.c + '">' + v.t + '</div>';
+    }
+
+    var parts = byGroup.filter(function(g){ return g.total > 0; }).sort(function(a, b){ return b.total - a.total; });
+    html += '<div class="split"><h3>Where your money goes each month</h3>';
+    parts.forEach(function(g){
+      var pct = g.total / all * 100;
+      html += '<div class="split-row"><span>' + esc(g.name) + '</span><span class="pct">' + fmt(g.total) + ' · ' + Math.round(pct) + '%</span><div class="mini"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
+    });
+    html += '</div>';
+    if (india) {
+      var b = indiaBreakdown(askT.gross * 12 / per);
+      var row = function(label, v, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label + '</td><td>' + v + '</td></tr>'; };
+      html += '<div class="how"><h3>How your Ask for CTC turns into in-hand pay (a year)</h3><div style="overflow-x:auto"><table>' +
+        row('CTC', fmt(b.ctc)) +
+        (b.employerPF ? row('Employer’s PF share', '− ' + fmt(b.employerPF), 'minus') : '') +
+        (b.grat ? row('Gratuity (paid when you leave after 5 years)', '− ' + fmt(b.grat), 'minus') : '') +
+        row('Gross salary', fmt(b.gross)) +
+        row('Income tax with cess (' + (state.india.regime === 'old' ? 'old' : 'new') + ' regime)', '− ' + fmt(b.tax), 'minus') +
+        (b.empPF ? row('Your PF share', '− ' + fmt(b.empPF), 'minus') : '') +
+        (b.pt ? row('Professional tax', '− ' + fmt(b.pt), 'minus') : '') +
+        row('In hand', fmt(b.inhand) + ' (' + fmt(b.inhand / 12) + ' a month)', 'total') +
+        '</table></div></div>';
+      var pfYear = b.empPF * 2;
+      html += '<p class="note">' + (pfYear ? 'Your PF builds ' + fmt(pfYear) + ' a year of retirement savings (yours plus your employer’s), so you can lower your Retirement line by about ' + fmt(pfYear / 12) + ' a month. ' : '') +
+        'Uses India’s FY 2026-27 rules: your regime’s slabs, the 87A rebate (new regime: no tax up to ₹12 lakh taxable income), standard deduction, surcharge and 4% cess. Real offers vary, so check the CTC breakup in your offer letter, and variable pay or joining bonuses aren’t guaranteed every year.</p></div>';
+    } else {
+      html += '<p class="note">Tax is estimated at ' + Math.round(tax * 100) + '%. For an exact figure, check a take-home pay calculator for your country, since tax often rises with income.</p></div>';
+    }
+    $res.innerHTML = html;
+    document.getElementById('report-box').hidden = false;
+    lastCalc = { tiers: tiers.slice(), india: india, per: per, perWord: perWord, usingHike: usingHike, fullAsk: fullAsk,
+      offer: offer, verdict: offer ? v : null, goalRows: goalRows, byGroup: byGroup.slice(), monthlyTotal: all, lift: lift, buf: buf, tax: tax, hp: hp, goalsUsed: goalsUsed };
+
+    $bar.innerHTML = '<div><div class="label">' + (india ? 'Ask for (CTC)' : 'Ask for, before tax') + '</div><strong>' + fmt(askT.gross) + '</strong> <span class="label">' + perWord + '</span></div><button type="button">See ladder</button>';
+    $bar.querySelector('button').addEventListener('click', function(){ $res.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $bar.classList.add('show');
+  }
+
+  /* ---------- printable report ---------- */
+  var lastCalc = null;
+  function td(v){ return '<td>' + v + '</td>'; }
+  function buildReport(){
+    var c = lastCalc, india = c.india, perWord = c.perWord, R = state.report;
+    var pick = function(cls){ return c.tiers.filter(function(t){ return t.cls === cls; })[0]; };
+    var comfT = pick('comf'), moreT = pick('more');
+    var date = new Date().toLocaleDateString(india ? 'en-IN' : undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    var by = (R.name ? 'Prepared by ' + esc(R.name) : '') + (R.role ? (R.name ? ' for the role of ' : 'For the role of ') + esc(R.role) : '');
+    var comfLabel = india ? 'Comfortable CTC' : 'Comfortable salary';
+
+    var h = '<h1>Salary needed</h1><p class="r-date">' + (by ? by + '. ' : '') + date + '</p>';
+    h += '<div class="r-big"><span>' + comfLabel + '</span><strong>' + fmt(comfT.gross) + ' ' + perWord + '</strong><span class="muted">about ' + fmt(comfT.net) + ' in hand a month</span></div>';
+
+    /* same layout as "Where your money goes each month" in the page */
+    var parts = c.byGroup.filter(function(g){ return g.total > 0; }).sort(function(a, b){ return b.total - a.total; });
+    if (parts.length) {
+      h += '<h2>Monthly expenses</h2><div class="r-split">';
+      parts.forEach(function(g){
+        var pct = g.total / c.monthlyTotal * 100;
+        h += '<div class="split-row"><span>' + esc(g.name) + '</span><span class="pct">' + fmt(g.total) + ' · ' + Math.round(pct) + '%</span><div class="mini"><span style="width:' + pct.toFixed(1) + '%"></span></div></div>';
+      });
+      h += '</div>';
+    }
+
+    if (india) {
+      var b = indiaBreakdown(comfT.gross * 12 / c.per);
+      var row = function(l, v, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + '</td><td>' + v + '</td></tr>'; };
+      h += '<h2>Deductions from ' + comfLabel + ' (a year)</h2><table>' +
+        row('CTC', fmt(b.ctc)) +
+        (b.employerPF ? row('Employer’s PF share', '− ' + fmt(b.employerPF)) : '') +
+        (b.grat ? row('Gratuity (paid when you leave after 5 years)', '− ' + fmt(b.grat)) : '') +
+        (b.empPF ? row('Your PF share', '− ' + fmt(b.empPF)) : '') +
+        (b.pt ? row('Professional tax', '− ' + fmt(b.pt)) : '') +
+        row('Salary before income tax', fmt(b.gross - b.empPF - b.pt), 'subtotal') +
+        row('Income tax with cess (' + (state.india.regime === 'old' ? 'old' : 'new') + ' regime)', '− ' + fmt(b.tax)) +
+        row('In hand (salary after all deductions and tax)', fmt(b.inhand) + ' (' + fmt(b.inhand / 12) + ' a month)', 'total') +
+        '</table>';
+    }
+
+    var infl = num(state.career && state.career.inflation);
+    h += '<p class="r-note">Note: A more comfortable salary of ' + fmt(moreT.gross) + ' ' + perWord +
+      ' would leave room for rising living costs' + (infl ? ' (around ' + infl + '% inflation a year)' : '') +
+      ', family support and unexpected expenses.</p>';
+    return h;
+  }
+
+  function printReport(){
+    if (!lastCalc) return;
+    var rep = document.getElementById('report');
+    rep.innerHTML = buildReport();
+    var oldTitle = document.title;
+    document.title = 'Salary needed' + (state.report.name ? ' - ' + state.report.name : '');
+    var restore = function(){ document.title = oldTitle; window.removeEventListener('afterprint', restore); };
+    window.addEventListener('afterprint', restore);
+    var msg = document.getElementById('report-msg');
+    var embedded = false;
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+    var t0 = Date.now();
+    try { window.print(); } catch (e) { embedded = true; }
+    /* a real print dialog blocks the page; if print returned instantly inside a frame, it was blocked */
+    if (embedded && Date.now() - t0 < 300 && msg) {
+      msg.hidden = false;
+      msg.textContent = 'This preview can’t open the print window. Download this file and open it in Chrome, Edge or Safari, then click Save report as PDF again. Your entries won’t carry over, so you’ll need to enter them once more there.';
+      restore();
+    }
+  }
+
+  var $rn = document.getElementById('r-name'), $rr = document.getElementById('r-role');
+  $rn.value = state.report.name; $rr.value = state.report.role;
+  $rn.addEventListener('input', function(){ state.report.name = $rn.value; save(); });
+  $rr.addEventListener('input', function(){ state.report.role = $rr.value; save(); });
+  document.getElementById('report-btn').addEventListener('click', printReport);
+
+  syncSettings();
+  renderGroups();
+  renderGoals();
+  update();
+})();
+</script>
+</body>
+</html>
